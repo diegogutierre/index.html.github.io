@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Panel MQTT</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; }
+    input { padding: 8px; margin: 5px; }
+    button { padding: 12px 20px; font-size: 16px; margin: 5px; }
+    #estado { font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h2>Control MQTT (powerUD)</h2>
+
+<!-- Configuración -->
+<div>
+  <input type="text" id="host" placeholder="Servidor" value="test.mosquitto.org">
+  <input type="text" id="port" placeholder="Puerto" value="8081">
+  <button onclick="conectar()">Conectar</button>
+</div>
+
+<br>
+
+<!-- Botones -->
+<button onclick="encender()">ENCENDER</button>
+<button onclick="apagar()">APAGAR</button>
+
+<p id="estado">Estado: Desconectado</p>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+
+let client;
+
+// Conectar MQTT
+function conectar() {
+
+  const host = document.getElementById("host").value;
+  const port = document.getElementById("port").value;
+
+  const url = "wss://" + host + ":" + port;
+
+  client = mqtt.connect(url, {
+    reconnectPeriod: 2000 // se reconecta cada 2 segundos
+  });
+
+  client.on('connect', () => {
+    document.getElementById("estado").innerText = "Estado: Conectado ✅";
+    console.log("Conectado a " + url);
+  });
+
+  client.on('reconnect', () => {
+    document.getElementById("estado").innerText = "Reconectando...";
+  });
+
+  client.on('close', () => {
+    document.getElementById("estado").innerText = "Desconectado ❌";
+  });
+
+  client.on('error', (err) => {
+    document.getElementById("estado").innerText = "Error ⚠️";
+    console.log(err);
+  });
+}
+
+// Enviar ON
+function encender() {
+  if (client && client.connected) {
+    client.publish('powerUD', '1');
+    console.log("Enviado: 1");
+  } else {
+    alert("No conectado");
+  }
+}
+
+// Enviar OFF
+function apagar() {
+  if (client && client.connected) {
+    client.publish('powerUD', '0');
+    console.log("Enviado: 0");
+  } else {
+    alert("No conectado");
+  }
+}
+
+</script>
+
+</body>
+</html>
